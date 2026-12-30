@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 
 import {
   createContext,
@@ -42,7 +43,7 @@ interface CartProviderProps {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const API_URL = import.meta.env.VITE_API_URL;
+
 
 export default function CartProvider({ children }: CartProviderProps) {
   const { user, token, loading } = useAuth();

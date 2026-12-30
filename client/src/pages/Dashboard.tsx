@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 import { useState, useEffect } from 'react';
 
 interface Product {
@@ -22,7 +23,7 @@ export default function Dashboard() {
   const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
-    fetch('http://localhost:5001/api/products')
+    fetch(`${API_URL}/api/products`)
       .then(res => res.json())
       .then(data => {
         setProductList(Array.isArray(data) ? data : []);
@@ -41,7 +42,7 @@ export default function Dashboard() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    fetch('http://localhost:5001/api/products', {
+    fetch(`${API_URL}/api/products`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

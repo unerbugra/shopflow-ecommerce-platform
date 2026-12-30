@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 import { useState, useEffect } from 'react';
 import ProductDetailModal from '../components/ProductDetailModal';
 
@@ -32,8 +33,8 @@ export default function Products() {
     const isEditing = editingProductId !== null;
 
     const url = isEditing
-      ? `http://localhost:5001/api/products/${editingProductId}`
-      : 'http://localhost:5001/api/products';
+      ? `${API_URL}/api/products/${editingProductId}`
+      : `${API_URL}/api/products`;
 
     const method = isEditing ? 'PUT' : 'POST';
 
@@ -100,7 +101,7 @@ export default function Products() {
 
     setDeletingProductId(id);
 
-    fetch(`http://localhost:5001/api/products/${id}`, {
+    fetch(`${API_URL}/api/products/${id}`, {
       method: 'DELETE',
       headers: {
         Authorization: `Bearer ${localStorage.getItem('shopflow_token')}`
@@ -128,7 +129,7 @@ export default function Products() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch('http://localhost:5001/api/products');
+        const response = await fetch(`${API_URL}/api/products`);
 
         if (!response.ok) {
           throw new Error('Network response was not ok');

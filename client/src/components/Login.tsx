@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
@@ -19,7 +20,7 @@ export default function LoginForm() {
     setIsSubmitting(true);
     
     try {
-      const response = await axios.post('/api/auth/login', {
+      const response = await axios.post(`${API_URL}/api/auth/login`, {
         email,
         password 
       });

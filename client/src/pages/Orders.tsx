@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 import { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
@@ -95,7 +96,7 @@ export default function Orders() {
 
       try {
         const response = await axios.get(
-          `${import.meta.env.VITE_API_URL}/api/admin/orders`,
+          `${API_URL}/api/admin/orders`,
           {
             signal: controller.signal,
             headers: {

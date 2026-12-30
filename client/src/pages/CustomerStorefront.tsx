@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 import { useState, useEffect } from 'react';
 import ProductCard from '../components/ProductCard';
 
@@ -17,7 +18,7 @@ export default function CustomerStorefront() {
   useEffect(() => {
     async function getProducts() {
       try {
-        const result = await fetch("http://localhost:5001/api/products");
+        const result = await fetch(`${API_URL}/api/products`);
 
         if (!result.ok) {
           throw new Error("Ürünler yüklenemedi.");

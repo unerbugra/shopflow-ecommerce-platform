@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import axios from "axios";
@@ -102,7 +103,7 @@ const OrderDetails = ({
   const updateStatusMutation = useMutation({
     mutationFn: async (status: string) => {
       const response = await axios.patch(
-        `${import.meta.env.VITE_API_URL}/api/admin/orders/${orderId}/status`,
+        `${API_URL}/api/admin/orders/${orderId}/status`,
         { status },
         {
           headers: {
@@ -155,7 +156,7 @@ const OrderDetails = ({
     const fetchOrderDetails = async () => {
       try {
         const response = await axios.get<OrderDetailsResponse>(
-          `${import.meta.env.VITE_API_URL}/api/admin/orders/${orderId}`,
+          `${API_URL}/api/admin/orders/${orderId}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

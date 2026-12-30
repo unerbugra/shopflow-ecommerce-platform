@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 import { createContext, useState, useEffect, useContext } from 'react';
 import type { ReactNode } from 'react'; 
 
@@ -36,9 +37,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       try {
         // Backend'e token'ın hala geçerli olup olmadığını soruyoruz
         // NOT: Kendi axios instance'ını veya fetch yapını proje mimarine göre güncelleyebilirsin şef
-          console.log("API URL:", import.meta.env.VITE_API_URL);
+          
 
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/verify`, {
+        const response = await fetch(`${API_URL}/api/auth/verify`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${storedToken}`,

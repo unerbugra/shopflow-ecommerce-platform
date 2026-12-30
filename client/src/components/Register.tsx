@@ -1,3 +1,4 @@
+import { API_URL } from "../config/api";
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
@@ -49,7 +50,7 @@ export default function RegisterForm() {
     setIsSubmitting(true);
     
     try {
-      const response = await axios.post('/api/auth/register', {
+      const response = await axios.post(`${API_URL}/api/auth/register`, {
         first_name: formData.first_name,
         last_name: formData.last_name,
         email: formData.email,
