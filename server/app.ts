@@ -6,6 +6,9 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { NextFunction } from 'express';
 import { data } from 'autoprefixer';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 
 dotenv.config();
 
@@ -961,5 +964,22 @@ app.get('/api/auth/verify', authMiddleware, (req: any, res: any) => {
     res.status(500).json({ success: false, message: 'Sunucu hatası!' });
   }
 });
+
+if (process.env.NODE_ENV === 'production') {
+  const clientDist = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../../client/dist'
+  );
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ message: 'API endpoint not found' });
+  });
+
+  app.use(express.static(clientDist));
+
+  app.get('/{*splat}', (_req, res) => {
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
 
 export default app;
