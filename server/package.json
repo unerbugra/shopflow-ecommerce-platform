@@ -6,8 +6,8 @@
   "scripts": {
     "start": "node dist/index.js",
     "dev": "NODE_OPTIONS='--loader ts-node/esm --no-warnings' nodemon index.ts",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "vitest run --exclude 'dist/**'",
+    "test:watch": "vitest --exclude 'dist/**'",
     "build": "tsc"
   },
   "keywords": [],
