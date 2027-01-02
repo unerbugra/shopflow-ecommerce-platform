@@ -854,7 +854,7 @@ if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) {
 }
 
 if (
-  (phone != null && typeof phone !== 'string') ||
+  (phone != null && (typeof phone !== 'string' || !/^[0-9]{0,20}$/.test(phone))) ||
   (address != null && typeof address !== 'string')
 ) {
   return res.status(400).json({

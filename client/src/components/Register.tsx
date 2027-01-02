@@ -25,7 +25,9 @@ export default function RegisterForm() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.name === 'phone'
+        ? e.target.value.replace(/[^0-9]/g, '').slice(0, 20)
+        : e.target.value
     });
   };
 
@@ -144,7 +146,9 @@ export default function RegisterForm() {
               <label className="block text-sm font-semibold text-slate-700 mb-1">Telefon Numarası</label>
               <input
                 name="phone"
-                type="text"
+                type="tel"
+                inputMode="numeric"
+                maxLength={20}
                 value={formData.phone}
                 onChange={handleChange}
                 className="appearance-none block w-full px-4 py-2.5 border border-slate-200 rounded-xl placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
