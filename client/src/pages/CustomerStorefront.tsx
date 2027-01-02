@@ -8,6 +8,7 @@ interface Product {
   description: string;
   price: string;
   stock_quantity: number;
+  image_url?: string | null;
 }
 
 export default function CustomerStorefront() {

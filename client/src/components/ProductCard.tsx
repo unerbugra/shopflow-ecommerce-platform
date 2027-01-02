@@ -7,6 +7,7 @@ interface Product {
   description: string;
   price: string;
   stock_quantity: number;
+  image_url?: string | null;
 }
 
 interface ProductCardProps {
@@ -41,9 +42,17 @@ export default function ProductCard({ item }: ProductCardProps) {
     <article className="group flex flex-col h-full overflow-hidden bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-200 hover:shadow-md transition-all duration-200">
 
       {/* Ürün Görsel Alanı */}
-      <div className="relative flex items-center justify-center h-40 bg-slate-100">
+      <div className="relative flex items-center justify-center h-48 bg-white overflow-hidden">
 
-        <svg
+        {item.image_url ? (
+          <img
+            src={item.image_url}
+            alt={item.name}
+            loading="lazy"
+            className="w-full h-full object-contain p-4"
+          />
+        ) : (
+          <svg
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -56,6 +65,7 @@ export default function ProductCard({ item }: ProductCardProps) {
           <path d="m3 7 9-4 9 4v10l-9 4-9-4z" />
           <path d="m3 7 9 4 9-4M12 11v10M7.5 5l9 4" />
         </svg>
+        )}
 
         <span
           className={`absolute top-3 right-3 rounded-md px-2.5 py-1 text-xs font-medium ${

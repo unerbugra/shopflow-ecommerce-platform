@@ -34,6 +34,7 @@ interface Product {
   description: string;
   price: string; 
   stock_quantity: number;
+  image_url?: string | null;
   created_at: string;
 }
 
