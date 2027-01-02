@@ -28,9 +28,13 @@ interface ApiCartItem extends Product {
   quantity: number;
 }
 
+type CartResult =
+  | { success: true }
+  | { success: false; message: string };
+
 interface CartContextType {
   cart: CartItem[];
-  addToCart: (newItem: Product, newQuantity: number) => Promise<void>;
+  addToCart: (newItem: Product, newQuantity: number) => Promise<CartResult>;
   removeFromCart: (productId: number) => Promise<void>;
   increaseQuantity: (productId: number) => Promise<void>;
   decreaseQuantity: (productId: number) => Promise<void>;
@@ -154,15 +158,20 @@ export default function CartProvider({ children }: CartProviderProps) {
     path: string,
     method: "POST" | "PATCH" | "DELETE",
     body?: object
-  ) {
+  ): Promise<CartResult> {
     if (!token || !user) {
-      console.error("Sepet işlemi için giriş yapmalısınız.");
-      return;
+      return {
+        success: false,
+        message: "Sepet işlemi için giriş yapmalısınız."
+      };
     }
 
     // Aynı anda birden fazla sepet değiştirme isteğini engelle
     if (pendingRef.current) {
-      return;
+      return {
+        success: false,
+        message: "Devam eden sepet işleminin tamamlanmasını bekleyin."
+      };
     }
 
     pendingRef.current = true;
@@ -186,22 +195,38 @@ export default function CartProvider({ children }: CartProviderProps) {
       }
 
       // İşlem başarılıysa PostgreSQL'den güncel sepeti getir
-      await fetchCart(token);
+      try {
+        await fetchCart(token);
+      } catch (error) {
+        console.error("Sepet yenileme hatası:", error);
+      }
+
+      return { success: true };
 
     } catch (error) {
       console.error("Sepet işlemi hatası:", error);
+
+      return {
+        success: false,
+        message: error instanceof Error
+          ? error.message
+          : "Sepet işlemi başarısız."
+      };
     } finally {
       pendingRef.current = false;
     }
   }
 
   // Sepete ürün ekle
-  async function addToCart(newItem: Product, newQuantity: number) {
+  async function addToCart(newItem: Product, newQuantity: number): Promise<CartResult> {
     if (!Number.isSafeInteger(newQuantity) || newQuantity <= 0) {
-      return;
+      return {
+        success: false,
+        message: "Geçersiz ürün adedi."
+      };
     }
 
-    await cartRequest("/api/cart/items", "POST", {
+    return cartRequest("/api/cart/items", "POST", {
       product_id: newItem.id,
       quantity: newQuantity
     });
