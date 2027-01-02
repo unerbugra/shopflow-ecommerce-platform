@@ -164,6 +164,7 @@ CREATE TABLE public.products (
     price numeric(10,2) NOT NULL,
     stock_quantity integer NOT NULL,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    image_url text,
     CONSTRAINT products_price_check CHECK ((price >= (0)::numeric)),
     CONSTRAINT products_stock_quantity_check CHECK ((stock_quantity >= 0))
 );
