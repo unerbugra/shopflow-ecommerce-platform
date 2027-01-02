@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useCart } from "../context/CartContext";
 
 interface Product {
@@ -16,14 +16,66 @@ interface ProductCardProps {
 
 export default function ProductCard({ item }: ProductCardProps) {
   const [quantity, setQuantity] = useState(1);
+  const [isAdding, setIsAdding] = useState(false);
+  const [isAdded, setIsAdded] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+
+  const pendingRef = useRef(false);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+
+    return () => {
+      mountedRef.current = false;
+      if (feedbackTimer.current) {
+        clearTimeout(feedbackTimer.current);
+      }
+    };
+  }, []);
   const { addToCart } = useCart();
 
   const isOutOfStock = item.stock_quantity <= 0;
 
-  const handleAddToCart = () => {
-    if (isOutOfStock || quantity > item.stock_quantity) return;
+  const handleAddToCart = async () => {
+    if (isOutOfStock || quantity > item.stock_quantity || pendingRef.current) return;
 
-    addToCart(item, quantity);
+    pendingRef.current = true;
+
+    if (feedbackTimer.current) {
+      clearTimeout(feedbackTimer.current);
+    }
+
+    setIsAdding(true);
+    setIsAdded(false);
+    setAddError(null);
+
+    try {
+      const result = await addToCart(item, quantity);
+
+      if (!mountedRef.current) return;
+
+      if (result.success) {
+        setIsAdded(true);
+
+        feedbackTimer.current = setTimeout(() => {
+          setIsAdded(false);
+        }, 2000);
+      } else {
+        setAddError(result.message);
+      }
+    } catch {
+      if (mountedRef.current) {
+        setAddError('Sepet işlemi başarısız. Lütfen tekrar deneyin.');
+      }
+    } finally {
+      pendingRef.current = false;
+
+      if (mountedRef.current) {
+        setIsAdding(false);
+      }
+    }
   };
 
   function minQuantity() {
@@ -182,26 +234,33 @@ export default function ProductCard({ item }: ProductCardProps) {
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  disabled={quantity > item.stock_quantity}
-                  className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white rounded-lg py-2.5 text-sm font-semibold transition-colors cursor-pointer"
+                  disabled={isAdding || quantity > item.stock_quantity}
+                  aria-busy={isAdding}
+                  aria-live="polite"
+                  className={`w-full flex items-center justify-center gap-2 ${isAdded ? "bg-green-600 hover:bg-green-700" : "bg-indigo-600 hover:bg-indigo-700"} disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-lg py-2.5 text-sm font-semibold transition-all duration-200 cursor-pointer`}
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="w-4 h-4"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 3h2l2.5 12h11L21 7H6" />
-                    <circle cx="9" cy="20" r="1" />
-                    <circle cx="18" cy="20" r="1" />
-                  </svg>
+                  {isAdding ? (
+                    <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true" />
+                  ) : isAdded ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4" aria-hidden="true">
+                      <path d="m5 12 4 4L19 6" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4" aria-hidden="true">
+                      <path d="M3 3h2l2.5 12h11L21 7H6" />
+                      <circle cx="9" cy="20" r="1" />
+                      <circle cx="18" cy="20" r="1" />
+                    </svg>
+                  )}
 
-                  Sepete Ekle
+                  {isAdding ? 'Ekleniyor...' : isAdded ? 'Eklendi!' : 'Sepete Ekle'}
                 </button>
+
+                {addError && (
+                  <p role="alert" className="text-xs text-red-600">
+                    {addError}
+                  </p>
+                )}
 
               </div>
 

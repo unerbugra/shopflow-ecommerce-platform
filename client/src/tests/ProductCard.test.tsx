@@ -26,6 +26,7 @@ const product = {
 beforeEach(() => {
   cleanup();
   vi.resetAllMocks();
+  mockAddToCart.mockResolvedValue({ success: true });
 });
 
 describe('ProductCard', () => {
@@ -129,5 +130,85 @@ describe('ProductCard', () => {
 
     expect(mockAddToCart).toHaveBeenCalledTimes(1);
     expect(mockAddToCart).toHaveBeenCalledWith(product, 2);
+  });
+
+  it('should show success feedback and allow adding again', async () => {
+    const user = userEvent.setup();
+
+    render(<ProductCard item={product} />);
+
+    await user.click(screen.getByRole('button', {
+      name: 'Sepete Ekle',
+    }));
+
+    const successButton = await screen.findByRole('button', {
+      name: 'Eklendi!',
+    });
+
+    expect(successButton).toBeEnabled();
+    expect(successButton).toHaveClass('bg-green-600');
+
+    await user.click(successButton);
+
+    expect(mockAddToCart).toHaveBeenCalledTimes(2);
+  });
+
+  it('should disable the add button while the request is pending', async () => {
+    const user = userEvent.setup();
+
+    let resolveRequest!: (value: { success: boolean }) => void;
+
+    mockAddToCart.mockImplementationOnce(
+      () => new Promise(resolve => {
+        resolveRequest = resolve;
+      })
+    );
+
+    render(<ProductCard item={product} />);
+
+    await user.click(screen.getByRole('button', {
+      name: 'Sepete Ekle',
+    }));
+
+    const pendingButton = screen.getByRole('button', {
+      name: 'Ekleniyor...',
+    });
+
+    expect(pendingButton).toBeDisabled();
+
+    await user.click(pendingButton);
+
+    expect(mockAddToCart).toHaveBeenCalledTimes(1);
+
+    resolveRequest({ success: true });
+
+    expect(await screen.findByRole('button', {
+      name: 'Eklendi!',
+    })).toBeEnabled();
+  });
+
+  it('should show an error when adding to the cart fails', async () => {
+    const user = userEvent.setup();
+
+    mockAddToCart.mockResolvedValueOnce({
+      success: false,
+      message: 'Yetersiz stok.',
+    });
+
+    render(<ProductCard item={product} />);
+
+    await user.click(screen.getByRole('button', {
+      name: 'Sepete Ekle',
+    }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Yetersiz stok.'
+    );
+
+    expect(screen.queryByText('Eklendi!')).not.toBeInTheDocument();
+
+    expect(screen.getByRole('button', {
+      name: 'Sepete Ekle',
+    })).toBeEnabled();
   });
 });
