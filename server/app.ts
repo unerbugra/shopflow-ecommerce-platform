@@ -846,10 +846,17 @@ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
   });
 }
 
-if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) {
+if (password.length < 8) {
   return res.status(400).json({
     success: false,
-    message: "Şifre en az 8 karakter ve en fazla 72 byte olmalıdır."
+    message: "Şifreniz en az 8 karakter olmalıdır."
+  });
+}
+
+if (Buffer.byteLength(password, 'utf8') > 72) {
+  return res.status(400).json({
+    success: false,
+    message: "Şifreniz çok uzun. Lütfen daha kısa bir şifre girin."
   });
 }
 

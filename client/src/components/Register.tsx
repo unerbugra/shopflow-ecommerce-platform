@@ -16,6 +16,8 @@ export default function RegisterForm() {
   });
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [confirmPasswordError, setConfirmPasswordError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { login } = useAuth();
@@ -23,6 +25,15 @@ export default function RegisterForm() {
 
   // Dinamik input takibi (Tek tek state açmak yerine en temizi)
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (e.target.name === 'password') {
+      setPasswordError(null);
+      setConfirmPasswordError(null);
+    }
+
+    if (e.target.name === 'confirmPassword') {
+      setConfirmPasswordError(null);
+    }
+
     setFormData({
       ...formData,
       [e.target.name]: e.target.name === 'phone'
@@ -34,21 +45,24 @@ export default function RegisterForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
+    setPasswordError(null);
+    setConfirmPasswordError(null);
 
-    // Ön Güvenlik: Şifreler eşleşiyor mu?
-    if (formData.password !== formData.confirmPassword) {
-      setErrorMsg('Girdiğiniz şifreler birbiriyle eşleşmiyor şef!');
+    if (formData.password.length < 8) {
+      setPasswordError('Şifreniz en az 8 karakter olmalıdır.');
       return;
     }
 
-  if (
-    formData.password.length < 8 ||
-    new TextEncoder().encode(formData.password).length > 72
-  ) {
-    setErrorMsg('Şifre en az 8 karakter ve en fazla 72 byte olmalıdır.');
-    return;
-  }
-    
+    if (new TextEncoder().encode(formData.password).length > 72) {
+      setPasswordError('Şifreniz çok uzun. Lütfen daha kısa bir şifre girin.');
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setConfirmPasswordError('Girdiğiniz şifreler eşleşmiyor.');
+      return;
+    }
+
     setIsSubmitting(true);
     
     try {
@@ -167,9 +181,16 @@ export default function RegisterForm() {
                 required
                 value={formData.password}
                 onChange={handleChange}
-                className="appearance-none block w-full px-4 py-2.5 border border-slate-200 rounded-xl placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                aria-invalid={!!passwordError}
+                aria-describedby={passwordError ? 'password-error' : undefined}
+                className={`appearance-none block w-full px-4 py-2.5 border ${passwordError ? 'border-red-500' : 'border-slate-200'} rounded-xl placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm`}
                 placeholder="••••••••"
               />
+              {passwordError && (
+                <p id="password-error" role="alert" className="mt-1.5 text-xs text-red-600">
+                  {passwordError}
+                </p>
+              )}
             </div>
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-1">Şifre Tekrar</label>
@@ -179,9 +200,16 @@ export default function RegisterForm() {
                 required
                 value={formData.confirmPassword}
                 onChange={handleChange}
-                className="appearance-none block w-full px-4 py-2.5 border border-slate-200 rounded-xl placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                aria-invalid={!!confirmPasswordError}
+                aria-describedby={confirmPasswordError ? 'confirmPassword-error' : undefined}
+                className={`appearance-none block w-full px-4 py-2.5 border ${confirmPasswordError ? 'border-red-500' : 'border-slate-200'} rounded-xl placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm`}
                 placeholder="••••••••"
               />
+              {confirmPasswordError && (
+                <p id="confirmPassword-error" role="alert" className="mt-1.5 text-xs text-red-600">
+                  {confirmPasswordError}
+                </p>
+              )}
             </div>
           </div>
 
